@@ -1,0 +1,224 @@
+@{
+    ViewData["Title"] = "EK-16 Evrak Yükle";
+    ViewData["AktifMenu"] = "Ek16Yukle";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+}
+
+<style>
+    .ek16-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 16px 20px;
+        margin-top: 14px;
+    }
+    @@media (max-width: 820px) {
+        .ek16-grid-3 { grid-template-columns: 1fr; }
+    }
+    .ek16-field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    .ek16-field label {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: #1e293b;
+    }
+    .ek16-field input[type="text"],
+    .ek16-field input[type="date"],
+    .ek16-field input[type="url"],
+    .ek16-field input[type="file"] {
+        width: 100%;
+        padding: 10px 13px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 0.94rem;
+        color: #0f172a;
+        background-color: #f8fafc;
+        box-sizing: border-box;
+    }
+    .ek16-field input:focus {
+        outline: none;
+        border-color: #254578;
+        background-color: #ffffff;
+        box-shadow: 0 0 0 3px rgba(37, 69, 120, 0.14);
+    }
+    .ek16-gun-listesi {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 4px;
+    }
+    .ek16-gun-etiket {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background-color: #f8fafc;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #1e293b;
+        cursor: pointer;
+    }
+    .ek16-gun-etiket input[type="checkbox"] {
+        accent-color: #254578;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+    }
+    .ek16-btn-yukle {
+        margin-top: 22px;
+        background-color: #198754;
+        color: #ffffff;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 8px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background-color 0.18s ease;
+    }
+    .ek16-btn-yukle:hover { background-color: #146c43; }
+    .ek16-uyari-kutu {
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        font-size: 0.92rem;
+    }
+</style>
+
+<div class="dashboard">
+    <div class="page-heading">
+        <div>
+            <p class="page-label">ÖĞRENCİ PANELİ</p>
+            <h1>EK-16 Staj Başvuru Belgesi Yükle</h1>
+            <p class="page-description">EK-16 formunuzu yükleyerek OCR alan doğrulamasını ve resmî tatil günü hesabını başlatabilirsiniz.</p>
+        </div>
+    </div>
+
+    <section class="wide-card form-card">
+        @if (ViewBag.Hata != null)
+        {
+            <div class="ek16-uyari-kutu" style="background-color:#fef2f2; color:#991b1b; border:1px solid #fecaca;">
+                @ViewBag.Hata
+            </div>
+        }
+
+        @if (ViewBag.TeslimUyari != null)
+        {
+            <div class="ek16-uyari-kutu" style="background-color:#fffbeb; color:#92400e; border:1px solid #fde68a;">
+                <strong>30 Gün Teslim Kuralı Uyarısı:</strong> @ViewBag.TeslimUyari
+            </div>
+        }
+
+        <div id="onerilenTeslimKutusu" class="ek16-uyari-kutu" style="display:none;"></div>
+        <div id="muhendisUyariKutusu" class="ek16-uyari-kutu" style="display:none; background-color:#fffbeb; color:#92400e; border:1px solid #fde68a;"></div>
+
+        <form asp-controller="Ogrenci" asp-action="EvrakYukle" method="post" enctype="multipart/form-data">
+            <input type="hidden" name="oncekiEvrakId" value="@ViewBag.OncekiEvrakId" />
+
+            <div class="ek16-grid-3">
+                <div class="ek16-field">
+                    <label for="ogretimYiliDonem">Öğretim Yılı ve Dönemi</label>
+                    <input type="text" id="ogretimYiliDonem" name="ogretimYiliDonem"
+                           placeholder="2025-2026 Bahar" pattern="\d{4}-\d{4}\s+(Güz|Bahar|Yaz)" required />
+                </div>
+                <div class="ek16-field">
+                    <label for="baslangicTarihi">Staj Başlangıç Tarihi</label>
+                    <input type="date" id="baslangicTarihi" name="baslangicTarihi" required />
+                </div>
+                <div class="ek16-field">
+                    <label for="bitisTarihi">Staj Bitiş Tarihi</label>
+                    <input type="date" id="bitisTarihi" name="bitisTarihi" required />
+                </div>
+            </div>
+
+            <div class="ek16-field" style="margin-top: 18px;">
+                <label>Haftalık Çalışma Günleri (Resmî tatiller ve yarım günler otomatik düşülür)</label>
+                <div class="ek16-gun-listesi">
+                    <label class="ek16-gun-etiket"><input type="checkbox" name="stajGunleri" value="Pazartesi" checked /> Pazartesi</label>
+                    <label class="ek16-gun-etiket"><input type="checkbox" name="stajGunleri" value="Salı" checked /> Salı</label>
+                    <label class="ek16-gun-etiket"><input type="checkbox" name="stajGunleri" value="Çarşamba" checked /> Çarşamba</label>
+                    <label class="ek16-gun-etiket"><input type="checkbox" name="stajGunleri" value="Perşembe" checked /> Perşembe</label>
+                    <label class="ek16-gun-etiket"><input type="checkbox" name="stajGunleri" value="Cuma" checked /> Cuma</label>
+                    <label class="ek16-gun-etiket"><input type="checkbox" name="stajGunleri" value="Cumartesi" /> Cumartesi</label>
+                </div>
+            </div>
+
+            <div class="ek16-grid-3" style="margin-top: 18px;">
+                <div class="ek16-field">
+                    <label for="muhendisSayisi">Kurumdaki Mühendis Sayısı (§6.5)</label>
+                    <input type="number" id="muhendisSayisi" name="muhendisSayisi" min="1" placeholder="Örn. 5" required />
+                </div>
+                <div class="ek16-field" style="grid-column: span 2;">
+                    <label for="belge">EK-16 Belgesi (PDF, DOC, DOCX, JPG, JPEG, PNG)</label>
+                    <input type="file" id="belge" name="belge" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required />
+                </div>
+            </div>
+
+            <div class="ek16-field" style="margin-top: 18px;">
+                <label for="googleFormUrl">Google Form Başvuru Linki (İsteğe Bağlı)</label>
+                <input type="text" id="googleFormUrl" name="googleFormUrl"
+                       placeholder="https://docs.google.com/forms/... veya https://forms.gle/..." />
+            </div>
+
+            <button type="submit" class="ek16-btn-yukle">Belgeyi Yükle ve OCR Doğrulamasını Başlat</button>
+        </form>
+    </section>
+</div>
+
+<script>
+    const baslangicInput = document.getElementById('baslangicTarihi');
+    const teslimKutusu = document.getElementById('onerilenTeslimKutusu');
+    if (baslangicInput && teslimKutusu) {
+        baslangicInput.addEventListener('change', function () {
+            if (!this.value) return;
+            const secilen = new Date(this.value + 'T00:00:00');
+            const onerilen = new Date(secilen);
+            onerilen.setDate(onerilen.getDate() - 30);
+            const bugun = new Date();
+            bugun.setHours(0, 0, 0, 0);
+
+            teslimKutusu.style.display = 'block';
+            const fmt = onerilen.toLocaleDateString('tr-TR');
+            if (bugun > onerilen) {
+                teslimKutusu.style.backgroundColor = '#fffbeb';
+                teslimKutusu.style.color = '#92400e';
+                teslimKutusu.style.border = '1px solid #fde68a';
+                teslimKutusu.innerHTML = `<strong>Uyarı:</strong> Başlangıç tarihine 30 günden az kaldı. Sistemin önerdiği en geç teslim tarihi: <strong>${fmt}</strong>`;
+            } else {
+                teslimKutusu.style.backgroundColor = '#eff6ff';
+                teslimKutusu.style.color = '#1e40af';
+                teslimKutusu.style.border = '1px solid #bfdbfe';
+                teslimKutusu.innerHTML = `Bu başlangıç tarihi için önerilen en geç teslim tarihi: <strong>${fmt}</strong>`;
+            }
+        });
+    }
+    const muhInput = document.getElementById('muhendisSayisi');
+    const muhUyari = document.getElementById('muhendisUyariKutusu');
+    if (muhInput && muhUyari) {
+        muhInput.addEventListener('input', function () {
+            const sayi = parseInt(this.value, 10);
+            if (!isNaN(sayi) && sayi >= 1 && sayi < 5) {
+                muhUyari.style.display = 'block';
+                muhUyari.innerHTML = '<strong>Bölüm Uyarısı (§6.5):</strong> Kurumda 5\'ten az (' + sayi + ') mühendis bulunduğu için mühendislerin mezun olduğu bölümün kendi bölümünüzle uyumluluğu kontrol edilecektir.';
+            } else {
+                muhUyari.style.display = 'none';
+            }
+        });
+    }
+    const formEl = document.querySelector('form[action*="EvrakYukle"]');
+    const gFormInput = document.getElementById('googleFormUrl');
+    if (formEl && gFormInput) {
+        formEl.addEventListener('submit', function (e) {
+            const val = gFormInput.value.trim();
+            if (val.length > 0 && !/^https:\/\/(docs\.google\.com\/forms\/|forms\.gle\/)/i.test(val)) {
+                e.preventDefault();
+                alert("Geçersiz Google Form URL'si! Bağlantı https://docs.google.com/forms/... veya https://forms.gle/... formatında olmalıdır.");
+                gFormInput.focus();
+            }
+        });
+    }
+</script>

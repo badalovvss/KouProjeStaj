@@ -1,0 +1,287 @@
+@{
+    Layout = null;
+    var seciliUyruk = ViewBag.Uyruk as string ?? "TC";
+    var seciliSaglik = ViewBag.Saglik as string ?? "Kendi sigortasından yararlanıyor";
+    var varsayilanYil = ViewBag.TeslimYili ?? DateTime.Now.Year;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Öğrenci Kayıt Ol | Staj Evrak Doğrulama ve Yönetim Sistemi</title>
+    <style>
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #254578 100%);
+            color: #0f172a;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+        .reg-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 860px;
+            border-radius: 16px;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.28);
+            overflow: hidden;
+        }
+        .reg-header {
+            background: #1e293b;
+            color: #ffffff;
+            padding: 24px 32px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .reg-header h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 700;
+        }
+        .reg-header p {
+            margin: 4px 0 0;
+            color: #cbd5e1;
+            font-size: 0.9rem;
+        }
+        .back-login {
+            color: #ffffff;
+            text-decoration: none;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .back-login:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+        .reg-body {
+            padding: 28px 32px;
+        }
+        .alert-err {
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            color: #991b1b;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: #254578;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 6px;
+            margin: 22px 0 14px;
+        }
+        .section-title:first-of-type {
+            margin-top: 0;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px 18px;
+        }
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px 18px;
+        }
+        @@media (max-width: 720px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+        }
+        .field {
+            display: flex;
+            flex-direction: column;
+        }
+        .field label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 5px;
+        }
+        .field input, .field select {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.94rem;
+            color: #0f172a;
+            background: #f8fafc;
+            transition: border-color 0.2s, background 0.2s;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: #254578;
+            background: #ffffff;
+        }
+        .hint {
+            font-size: 0.78rem;
+            color: #64748b;
+            margin-top: 4px;
+        }
+        .submit-row {
+            margin-top: 28px;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 14px;
+        }
+        .btn-submit {
+            background: #254578;
+            color: #ffffff;
+            border: none;
+            padding: 12px 26px;
+            border-radius: 8px;
+            font-size: 0.98rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-submit:hover {
+            background: #1b345c;
+        }
+    </style>
+</head>
+<body>
+    <div class="reg-card">
+        <div class="reg-header">
+            <div>
+                <h1>Öğrenci Hesabı Oluştur</h1>
+                <p>EK-16 doğrulaması ve EK-17 form üretimi için profil bilgilerinizi eksiksiz giriniz.</p>
+            </div>
+            <a href="/Auth/Login" class="back-login">← Giriş Ekranına Dön</a>
+        </div>
+
+        <div class="reg-body">
+            @if (ViewBag.Hata != null)
+            {
+                <div class="alert-err">@ViewBag.Hata</div>
+            }
+
+            <form method="post" action="/Auth/Register">
+                <div class="section-title">1. Hesap ve Giriş Bilgileri</div>
+                <div class="grid-2">
+                    <div class="field">
+                        <label for="kullaniciAdi">Kullanıcı Adı *</label>
+                        <input type="text" id="kullaniciAdi" name="kullaniciAdi" value="@ViewBag.KullaniciAdi" placeholder="örn. ogrenci2026" required />
+                    </div>
+                    <div class="field">
+                        <label for="eposta">E-posta Adresi *</label>
+                        <input type="email" id="eposta" name="eposta" value="@ViewBag.Eposta" placeholder="ornek@ogrenci.edu.tr" required />
+                    </div>
+                    <div class="field">
+                        <label for="sifre">Şifre * (En az 6 karakter)</label>
+                        <input type="password" id="sifre" name="sifre" minlength="6" required />
+                    </div>
+                    <div class="field">
+                        <label for="sifreTekrar">Şifre Tekrar *</label>
+                        <input type="password" id="sifreTekrar" name="sifreTekrar" minlength="6" required />
+                    </div>
+                </div>
+
+                <div class="section-title">2. Kimlik ve Akademik Bilgiler</div>
+                <div class="grid-3">
+                    <div class="field">
+                        <label for="adSoyad">Ad Soyad *</label>
+                        <input type="text" id="adSoyad" name="adSoyad" value="@ViewBag.AdSoyad" placeholder="Adınız Soyadınız" required />
+                    </div>
+                    <div class="field">
+                        <label for="uyruk">Uyruk *</label>
+                        <select id="uyruk" name="uyruk" required>
+                            <option value="TC" selected="@(seciliUyruk == "TC")">T.C. Vatandaşı (TC)</option>
+                            <option value="Azerbaycan" selected="@(seciliUyruk == "Azerbaycan")">Azerbaycan</option>
+                            <option value="Almanya" selected="@(seciliUyruk == "Almanya")">Almanya</option>
+                            <option value="Diğer Yabancı Uyruk" selected="@(seciliUyruk != "TC" && seciliUyruk != "Azerbaycan" && seciliUyruk != "Almanya")">Diğer Yabancı Uyruk</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="kimlik">T.C. / Yabancı Kimlik No *</label>
+                        <input type="text" id="kimlik" name="kimlik" value="@ViewBag.Kimlik" maxlength="11" pattern="\d{11}" placeholder="11 haneli kimlik no" required />
+                        <span class="hint" id="kimlikHint">T.C. için 11 hane (0 ile başlamaz); yabancı uyruk için 99 ile başlar.</span>
+                    </div>
+                    <div class="field">
+                        <label for="ogrenciNo">Öğrenci Numarası *</label>
+                        <input type="text" id="ogrenciNo" name="ogrenciNo" value="@ViewBag.OgrenciNo" placeholder="örn. 220201001" required />
+                    </div>
+                    <div class="field">
+                        <label for="dogumTarihi">Doğum Tarihi *</label>
+                        <input type="date" id="dogumTarihi" name="dogumTarihi" value="@ViewBag.DogumTarihi" required />
+                    </div>
+                    <div class="field">
+                        <label for="bolum">Bölüm *</label>
+                        <input type="text" id="bolum" name="bolum" value="@(ViewBag.Bolum ?? "Yazılım Mühendisliği")" required />
+                    </div>
+                    <div class="field">
+                        <label for="teslimYili">Belge Teslim Yılı *</label>
+                        <input type="number" id="teslimYili" name="teslimYili" value="@varsayilanYil" min="2024" max="2035" required />
+                    </div>
+                    <div class="field">
+                        <label for="oncekiGun">Önceki Staj Gün Sayısı *</label>
+                        <input type="number" id="oncekiGun" name="oncekiGun" value="@(ViewBag.OncekiGun ?? 0)" min="0" max="365" required />
+                    </div>
+                    <div class="field">
+                        <label for="saglik">Sağlık Yardımı Statüsü *</label>
+                        <select id="saglik" name="saglik" required>
+                            <option value="Kendi sigortasından yararlanıyor" selected="@(seciliSaglik == "Kendi sigortasından yararlanıyor")">1 - Kendi sigortasından yararlanıyor</option>
+                            <option value="Ailesi üzerinden yararlanıyor" selected="@(seciliSaglik == "Ailesi üzerinden yararlanıyor")">2 - Ailesi üzerinden yararlanıyor</option>
+                            <option value="Sağlık yardımı almıyor" selected="@(seciliSaglik == "Sağlık yardımı almıyor")">3 - Sağlık yardımı almıyor</option>
+                            <option value="Genel Sağlık Sigortası (GSS) kapsamında" selected="@(seciliSaglik == "Genel Sağlık Sigortası (GSS) kapsamında")">4 - Genel Sağlık Sigortası (GSS)</option>
+                            <option value="Yabancı uyruklu öğrenci sigortası" selected="@(seciliSaglik == "Yabancı uyruklu öğrenci sigortası")">5 - Yabancı uyruklu öğrenci sigortası</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="section-title">3. İletişim ve Açık İkametgah Adresi</div>
+                <div class="grid-3">
+                    <div class="field">
+                        <label for="telefon">Telefon Numarası *</label>
+                        <input type="text" id="telefon" name="telefon" value="@ViewBag.Telefon" placeholder="+90 555 123 45 67" required />
+                        <span class="hint">+90 5XX XXX XX XX formatında kaydedilir.</span>
+                    </div>
+                    <div class="field">
+                        <label for="mahalle">Mahalle *</label>
+                        <input type="text" id="mahalle" name="mahalle" value="@ViewBag.Mahalle" placeholder="örn. Kabaoğlu Mahallesi" required />
+                    </div>
+                    <div class="field">
+                        <label for="caddeSokak">Cadde / Sokak *</label>
+                        <input type="text" id="caddeSokak" name="caddeSokak" value="@ViewBag.CaddeSokak" placeholder="örn. Baki Komsuoğlu Bulvarı" required />
+                    </div>
+                    <div class="field">
+                        <label for="binaNo">Bina No *</label>
+                        <input type="text" id="binaNo" name="binaNo" value="@ViewBag.BinaNo" placeholder="örn. 12" required />
+                    </div>
+                    <div class="field">
+                        <label for="daireNo">Daire No *</label>
+                        <input type="text" id="daireNo" name="daireNo" value="@ViewBag.DaireNo" placeholder="örn. 4" required />
+                    </div>
+                    <div class="field">
+                        <label for="ilce">İlçe *</label>
+                        <input type="text" id="ilce" name="ilce" value="@ViewBag.Ilce" placeholder="örn. İzmit" required />
+                    </div>
+                    <div class="field">
+                        <label for="il">İl *</label>
+                        <input type="text" id="il" name="il" value="@ViewBag.Il" placeholder="örn. Kocaeli" required />
+                    </div>
+                </div>
+
+                <div class="submit-row">
+                    <a href="/Auth/Login" style="color:#475569; text-decoration:none; font-weight:600;">Vazgeç</a>
+                    <button type="submit" class="btn-submit">Kaydı Tamamla</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

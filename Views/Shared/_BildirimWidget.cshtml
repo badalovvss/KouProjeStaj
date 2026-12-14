@@ -1,0 +1,22 @@
+<div id="staj-bildirim-widget" style="position: fixed; bottom: 22px; right: 24px; z-index: 1050;">
+    <a href="/Bildirim" title="Bildirimler"
+       style="display: inline-flex; align-items: center; gap: 6px; background: #1e293b; color: #fff; padding: 8px 14px; border-radius: 999px; text-decoration: none; font-size: 0.85rem; font-weight: 600; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+        <span>🔔 Bildirimler</span>
+        <span id="staj-bildirim-sayac" style="display: none; background: #ef4444; color: #fff; padding: 1px 7px; border-radius: 999px; font-size: 0.75rem;">0</span>
+    </a>
+</div>
+<script>
+    (function () {
+        fetch('/Bildirim/OzetJson')
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (data) {
+                if (!data) return;
+                var rozet = document.getElementById('staj-bildirim-sayac');
+                if (rozet && data.okunmamisSayisi > 0) {
+                    rozet.textContent = data.okunmamisSayisi;
+                    rozet.style.display = 'inline-block';
+                }
+            })
+            .catch(function () { });
+    })();
+</script>

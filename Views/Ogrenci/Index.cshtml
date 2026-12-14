@@ -1,0 +1,149 @@
+@model List<StajYönetimSistemi.Models.Evrak>
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    ViewData["AktifMenu"] = "AnaSayfa";
+    Layout = "~/Views/Shared/_PanelLayout.cshtml";
+    bool teyitBekliyor = ViewBag.TeyitBekliyor == true;
+    int? sonEvrakId = ViewBag.SonEvrakId as int?;
+}
+
+<div class="dashboard">
+    <div class="page-heading">
+        <div>
+            <p class="page-label">ÖĞRENCİ PANELİ</p>
+            <h1>Hoş geldiniz</h1>
+            <p class="page-description">
+                Staj başvurunuzun genel durumunu ve EK-16 OCR inceleme raporunu aşağıdan takip edebilirsiniz.
+            </p>
+        </div>
+        @if (sonEvrakId.HasValue)
+        {
+            <a asp-controller="Ogrenci" asp-action="OcrRapor" asp-route-evrakId="@sonEvrakId.Value"
+               style="background-color: @(teyitBekliyor ? "#198754" : "#0d6efd"); color: white; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 600;">
+                @(teyitBekliyor ? "✓ Eşleşme Bilgilerini Teyit Et" : "🔍 OCR İnceleme Raporu")
+            </a>
+        }
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+            @TempData["Basari"]
+        </div>
+    }
+    @if (TempData["Hata"] != null)
+    {
+        <div style="background-color: #f8d7da; color: #842029; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">
+            @TempData["Hata"]
+        </div>
+    }
+
+    @if (teyitBekliyor && sonEvrakId.HasValue)
+    {
+        <div style="background-color: #cff4fc; border: 1px solid #9eeaf9; color: #055160; padding: 16px; border-radius: 10px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <div>
+                <strong>Onayınız Bekleniyor:</strong> Yöneticiniz EK-16 belgenizi onayladı. Bilgileri kontrol edip teyit ettiğinizde başvurunuz <strong>Tamamlandı</strong> durumuna geçecektir.
+            </div>
+            <a asp-controller="Ogrenci" asp-action="OcrRapor" asp-route-evrakId="@sonEvrakId.Value"
+               style="background-color: #055160; color: white; padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600;">
+                Raporu Aç ve Teyit Et →
+            </a>
+        </div>
+    }
+
+    <section class="wide-card summary-card">
+        <div class="summary-heading">
+            <span class="card-icon blue">
+                <svg aria-hidden="true"><use href="#icon-document"></use></svg>
+            </span>
+            <div>
+                <h2>Başvuru Özeti</h2>
+                <p>Son staj başvurunuza ait temel bilgiler.</p>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-icon belge-renk">
+                    <svg aria-hidden="true"><use href="#icon-document"></use></svg>
+                </div>
+                <div>
+                    <span>Belge</span>
+                    <strong>@(ViewBag.BelgeAdi ?? "—")</strong>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon durum-renk">
+                    <svg aria-hidden="true"><use href="#icon-check"></use></svg>
+                </div>
+                <div>
+                    <span>Başvuru Durumu</span>
+                    <strong>@(ViewBag.BasvuruDurumu ?? "—")</strong>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon takvim-renk">
+                    <svg aria-hidden="true"><use href="#icon-calendar"></use></svg>
+                </div>
+                <div>
+                    <span>Staj Dönemi</span>
+                    <strong>@(ViewBag.StajDonemi ?? "—")</strong>
+                </div>
+            </div>
+        </div>
+
+        @if (Model != null && Model.Any())
+        {
+            <div style="margin-top: 20px; overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; font-size: 0.92rem;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid #e5e7eb; text-align: left;">
+                            <th style="padding: 10px;">Evrak #</th>
+                            <th style="padding: 10px;">Belge</th>
+                            <th style="padding: 10px;">Durum</th>
+                            <th style="padding: 10px; text-align: right;">İşlemler</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var evrak in Model)
+                        {
+                            <tr style="border-bottom: 1px solid #f1f5f9;">
+                                <td style="padding: 10px; font-weight: 600;">#@evrak.Id</td>
+                                <td style="padding: 10px;">
+                                    @if (!string.IsNullOrWhiteSpace(evrak.DosyaYolu))
+                                    {
+                                        <a href="@evrak.DosyaYolu" target="_blank">Belgeyi Görüntüle</a>
+                                    }
+                                    else
+                                    {
+                                        <span>EK-16 Başvuru</span>
+                                    }
+                                </td>
+                                <td style="padding: 10px;"><strong>@evrak.Statu</strong></td>
+                                <td style="padding: 10px; text-align: right;">
+                                    <a asp-controller="Ogrenci" asp-action="OcrRapor" asp-route-evrakId="@evrak.Id"
+                                       style="background-color: #0d6efd; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600;">
+                                        🔍 OCR Raporu / Teyit
+                                    </a>
+                                    @if (evrak.Statu == "Hatalı / Eksik" || evrak.Statu == "Reddedildi")
+                                    {
+                                        <a asp-controller="Ogrenci" asp-action="EvrakYukle" asp-route-oncekiEvrakId="@evrak.Id"
+                                           style="background-color: #d97706; color: white; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 0.85rem; font-weight: 600; margin-left: 6px;">
+                                            Belgeyi Güncelle
+                                        </a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="summary-note">Henüz yüklenmiş bir staj başvurunuz bulunmamaktadır.</p>
+        }
+    </section>
+</div>

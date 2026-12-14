@@ -1,0 +1,104 @@
+@model StajYönetimSistemi.Services.Ek17ResmiFormModel
+@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <title>EK-17 Formu - @Model.OgrenciNo</title>
+    <style>
+        body { font-family: "Times New Roman", Times, serif; background: #f1f5f9; margin: 0; padding: 20px; color: #0f172a; }
+        .toolbar { max-width: 210mm; margin: 0 auto 14px auto; display: flex; justify-content: space-between; align-items: center; background: #1e293b; color: #fff; padding: 10px 16px; border-radius: 8px; font-family: system-ui, sans-serif; }
+        .btn { padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; border: none; cursor: pointer; }
+        .btn-primary { background: #2563eb; color: #fff; }
+        .btn-success { background: #16a34a; color: #fff; }
+        .a4-page { width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff; padding: 16mm 18mm; box-sizing: border-box; box-shadow: 0 6px 24px rgba(0,0,0,0.12); }
+        .header { text-align: center; line-height: 1.4; margin-bottom: 14px; }
+        .header h2, .header h3 { margin: 2px 0; font-size: 13pt; }
+        .meta { text-align: right; font-size: 10pt; margin-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-bottom: 14px; font-size: 10.5pt; }
+        th, td { border: 1px solid #1e293b; padding: 6px 9px; text-align: left; vertical-align: top; }
+        th.section-title { background: #e2e8f0; font-weight: bold; }
+        td.label { width: 34%; font-weight: bold; background: #f8fafc; }
+        .legal-note { font-size: 10.5pt; line-height: 1.5; text-align: justify; margin: 14px 0 18px 0; }
+        .sign-box { height: 95px; }
+        @@media print {
+            body { background: #fff; padding: 0; }
+            .toolbar { display: none; }
+            .a4-page { box-shadow: none; width: 100%; min-height: auto; padding: 8mm; }
+        }
+    </style>
+</head>
+<body>
+    <div class="toolbar">
+        <span><strong>EK-17 Resmi Form Önizleme</strong> (@Model.AdSoyad - @Model.OgrenciNo)</span>
+        <div style="display: flex; gap: 8px;">
+            <a href="/Admin/Ek17Indir?evrakId=@Model.EvrakId" class="btn btn-primary">📄 Word (.docx) İndir</a>
+            <button onclick="window.print()" class="btn btn-success">🖨️ Yazdır / PDF Kaydet</button>
+        </div>
+    </div>
+
+    <div class="a4-page">
+        <div class="header">
+            <h2>T.C.</h2>
+            <h2>KOCAELİ ÜNİVERSİTESİ MÜHENDİSLİK FAKÜLTESİ</h2>
+            <h3>EK-17 STAJ KABUL VE SİGORTA BİLDİRİM FORMU</h3>
+        </div>
+
+        <div class="meta">
+            <strong>Belge No:</strong> EK17-@Model.EvrakId &nbsp;|&nbsp; <strong>Tarih:</strong> @Model.BelgeTarihi
+        </div>
+
+        <table>
+            <tr><th colspan="2" class="section-title">1. ÖĞRENCİNİN KİMLİK VE İLETİŞİM BİLGİLERİ</th></tr>
+            <tr><td class="label">Adı Soyadı</td><td>@Model.AdSoyad</td></tr>
+            <tr><td class="label">T.C. / Yabancı Kimlik No</td><td>@Model.TcKimlik (@Model.Uyruk)</td></tr>
+            <tr><td class="label">Öğrenci Numarası</td><td>@Model.OgrenciNo</td></tr>
+            <tr><td class="label">Bölümü</td><td>@Model.Bolum</td></tr>
+            <tr><td class="label">Doğum Tarihi</td><td>@Model.DogumTarihi</td></tr>
+            <tr><td class="label">Telefon / E-posta</td><td>@Model.Telefon &nbsp;|&nbsp; @Model.Eposta</td></tr>
+            <tr><td class="label">İkametgah Adresi</td><td>@Model.IkametgahAdresi</td></tr>
+            <tr><td class="label">Sağlık Yardımı Statüsü</td><td>@Model.SaglikStatusu</td></tr>
+            <tr><td class="label">Daha Önce Yapılan Staj Günü</td><td>@Model.OncekiStajGunu gün</td></tr>
+        </table>
+
+        <table>
+            <tr><th colspan="2" class="section-title">2. STAJ YAPILACAK KURUM / İŞLETME VE DÖNEM BİLGİLERİ</th></tr>
+            <tr><td class="label">Kurum / İşletme Adı</td><td>@Model.KurumAdi</td></tr>
+            <tr><td class="label">Kurum Yetkilisi</td><td>@(string.IsNullOrWhiteSpace(Model.KurumYetkili) ? "—" : Model.KurumYetkili)</td></tr>
+            <tr><td class="label">Kurum Adresi</td><td>@(string.IsNullOrWhiteSpace(Model.KurumAdres) ? "—" : Model.KurumAdres)</td></tr>
+            <tr><td class="label">Kurum Telefon / E-posta</td><td>@Model.KurumTelefon &nbsp;|&nbsp; @Model.KurumEposta</td></tr>
+            <tr><td class="label">Kurumdaki Mühendis Sayısı</td><td>@(Model.MuhendisSayisi?.ToString() ?? "Belirtilmedi")</td></tr>
+            <tr><td class="label">Öğretim Yılı ve Dönemi</td><td>@Model.OgretimYiliDonem</td></tr>
+            <tr><td class="label">Staj Başlangıç - Bitiş Tarihi</td><td>@Model.BaslangicTarihi &nbsp;-&nbsp; @Model.BitisTarihi</td></tr>
+            <tr><td class="label">Haftalık Çalışma Günleri</td><td>@Model.CalismaGunleri</td></tr>
+            <tr><td class="label">Toplam Fiili Staj Günü</td><td><strong>@Model.ToplamGun iş günü</strong></td></tr>
+        </table>
+
+        <p class="legal-note">
+            Yukarıda kimlik ve staj bilgileri yer alan öğrencinin 5510 sayılı Sosyal Sigortalar ve Genel Sağlık Sigortası Kanunu
+            kapsamında iş kazası ve meslek hastalığı sigorta primlerinin üniversitemiz tarafından ödenmesi uygundur.
+        </p>
+
+        <table>
+            <tr>
+                <th class="section-title" style="width: 50%;">BÖLÜM STAJ KOMİSYONU ONAYI</th>
+                <th class="section-title" style="width: 50%;">DEKANLIK / TAHAKKUK BİRİMİ ONAYI</th>
+            </tr>
+            <tr>
+                <td class="sign-box">
+                    Adı Soyadı / Unvanı:<br /><br />
+                    Tarih: .... / .... / 202..<br /><br />
+                    İmza / Mühür:
+                </td>
+                <td class="sign-box">
+                    Adı Soyadı / Unvanı:<br /><br />
+                    Tarih: .... / .... / 202..<br /><br />
+                    İmza / Mühür:
+                </td>
+            </tr>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,88 @@
+@model List<StajYönetimSistemi.Services.BildirimItem>
+@{
+    string rol = ViewBag.Rol as string ?? "ROLE_STUDENT";
+    bool isAdmin = rol == "ROLE_ADMIN";
+    ViewData["Title"] = "Bildirimler";
+    Layout = isAdmin ? "~/Views/Shared/_AdminPanelLayout.cshtml" : "~/Views/Shared/_PanelLayout.cshtml";
+    int okunmamis = Model.Count(b => !b.OkunduMu);
+}
+
+<div class="container mt-4 mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+        <div>
+            <h3 class="mb-1">Bildirim Merkezi</h3>
+            <small class="text-muted">Toplam @Model.Count bildirim (@okunmamis okunmamış)</small>
+        </div>
+
+        <div class="d-flex gap-2">
+            @if (okunmamis > 0)
+            {
+                <form asp-controller="Bildirim" asp-action="TumunuOkunduIsaretle" method="post">
+                    <button type="submit" class="btn btn-outline-primary btn-sm">✓ Tümünü Okundu İşaretle</button>
+                </form>
+            }
+            <a asp-controller="@(isAdmin ? "Admin" : "Ogrenci")" asp-action="@(isAdmin ? "AdminListe" : "Index")"
+               class="btn btn-outline-secondary btn-sm">← Panele Dön</a>
+        </div>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div class="alert alert-success">@TempData["Basari"]</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-body text-center text-muted py-5">
+                Henüz görüntülenecek bir bildiriminiz bulunmuyor.
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="list-group shadow-sm">
+            @foreach (var b in Model)
+            {
+                <div class="list-group-item @(b.OkunduMu ? "" : "list-group-item-info") p-3">
+                    <div class="d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-1">
+                                @if (!b.OkunduMu)
+                                {
+                                    <span class="badge bg-primary">Yeni</span>
+                                }
+                                <strong>@b.Baslik</strong>
+                                @if (isAdmin && !string.IsNullOrWhiteSpace(b.OgrenciAdSoyad))
+                                {
+                                    <span class="badge bg-secondary">@b.OgrenciAdSoyad (@b.OgrenciNo)</span>
+                                }
+                            </div>
+                            <p class="mb-1">@b.Mesaj</p>
+                            <small class="text-muted">@b.OlusturmaTarihi</small>
+                        </div>
+
+                        <div class="d-flex flex-column gap-1 align-items-end">
+                            @if (b.EvrakId.HasValue)
+                            {
+                                <a asp-controller="@(isAdmin ? "Admin" : "Ogrenci")"
+                                   asp-action="OcrRapor"
+                                   asp-route-evrakId="@b.EvrakId.Value"
+                                   class="btn btn-sm btn-primary">
+                                    Raporu İncele
+                                </a>
+                            }
+                            @if (!b.OkunduMu)
+                            {
+                                <form asp-controller="Bildirim" asp-action="OkunduIsaretle" method="post">
+                                    <input type="hidden" name="id" value="@b.Id" />
+                                    <button type="submit" class="btn btn-sm btn-outline-dark">Okundu</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>

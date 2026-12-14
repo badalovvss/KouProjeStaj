@@ -1,0 +1,102 @@
+@using StajYönetimSistemi.Controllers
+@{
+    Layout = "~/Views/Shared/_AdminPanelLayout.cshtml";
+    ViewData["Title"] = "Öğrenci Veri Seti Yönetimi";
+    ViewData["AktifMenu"] = "VeriSeti";
+    var raporlar = ViewBag.Rapor as List<VeriSetiRapor>;
+}
+<link rel="stylesheet" href="@Url.Content("~/css/adminbasvuru.css")" />
+
+<div class="ab-page">
+    <div class="ab-page-heading">
+        <div>
+            <p class="ab-eyebrow">VERİ YÖNETİMİ</p>
+            <h1>Öğrenci Veri Seti Yükleme ve Karşılaştırma</h1>
+            <p class="ab-subtitle">Şartname §4.2-4.3: Öğrenci profil veri setini (JSON) sisteme aktarın veya dış CSV listesiyle karşılaştırın.</p>
+        </div>
+    </div>
+
+    @if (ViewBag.Basari != null)
+    {
+        <div style="background-color: #d1e7dd; color: #0f5132; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <strong>@ViewBag.Basari</strong>
+        </div>
+    }
+
+    @if (ViewBag.Hata != null)
+    {
+        <div style="background-color: #f8d7da; color: #721c24; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+            <strong>@ViewBag.Hata</strong>
+        </div>
+    }
+
+    <!-- 1. ÖĞRENCİ VERİ SETİ İÇE AKTARMA (JSON -> staj.ProfilleriAktar) -->
+    <section class="ab-card" style="margin-bottom: 24px; padding: 20px;">
+        <h2 style="margin-top:0; font-size: 1.15rem;">1. Öğrenci Profil Veri Seti İçe Aktar (JSON)</h2>
+        <p style="color:#64748b; font-size:0.9rem; margin-bottom:14px;">
+            Ad soyad, T.C./yabancı kimlik no, uyruk, öğrenci no, doğum tarihi, ikametgah adresi, bölüm, teslim yılı, önceki staj gün sayısı, e-posta, telefon ve sağlık yardımı statüsü alanlarını içeren JSON dosyasını yükleyin.
+        </p>
+        <div style="display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+            <form asp-controller="Admin" asp-action="VeriSetiIceAktar" method="post" enctype="multipart/form-data" style="display:flex; gap:12px; flex-grow:1; align-items:center;">
+                <input type="file" name="ogrenciVeriDosyasi" accept=".json" required style="padding: 9px; border: 1px solid #cbd5e1; border-radius: 6px; flex-grow: 1;" />
+                <button type="submit" style="background-color: #198754; color: white; border: none; padding: 10px 18px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    JSON Veri Setini İçe Aktar
+                </button>
+            </form>
+            <form asp-controller="Admin" asp-action="VeriSetiIceAktar" method="post">
+                <input type="hidden" name="ornekKullan" value="true" />
+                <button type="submit" style="background-color: #254578; color: white; border: none; padding: 10px 16px; border-radius: 6px; font-weight: bold; cursor: pointer;">
+                    Hazır Örnek Veri Setini Yükle (ogrenciler.json)
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- 2. CSV DURUM KARŞILAŞTIRMA -->
+    <section class="ab-card" style="margin-bottom: 30px; padding: 20px;">
+        <h2 style="margin-top:0; font-size: 1.15rem;">2. Dış CSV Listesi ile Başvuru Durumu Karşılaştırma</h2>
+        <form asp-controller="Admin" asp-action="VeriSetiKarsilastir" method="post" enctype="multipart/form-data" style="display: flex; align-items: center; gap: 15px;">
+            <input type="file" name="veriDosyasi" accept=".csv" required style="padding: 10px; border: 1px solid #ccc; border-radius: 5px; flex-grow: 1;" />
+            <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 5px; font-weight: bold; cursor: pointer;">
+                CSV Karşılaştır
+            </button>
+        </form>
+        <small style="color: #6c757d; margin-top: 10px; display: block;">* Kabul edilen format: Öğrenci No, Ad Soyad, Statü (CSV)</small>
+    </section>
+
+    @if (raporlar != null)
+    {
+        <section class="ab-card">
+            <div class="ab-card-heading ab-list-heading">
+                <h2>Sistem Analiz Raporu</h2>
+                <span style="background-color: #007bff; color: white; padding: 5px 10px; border-radius: 15px; font-size: 0.9em;">@raporlar.Count Kayıt İncelendi</span>
+            </div>
+
+            <div class="ab-table-wrap">
+                <table class="ab-table">
+                    <thead>
+                        <tr>
+                            <th>Öğrenci No</th>
+                            <th>Ad Soyad (Test Verisi)</th>
+                            <th>Test Verisindeki Durum</th>
+                            <th>Sistemdeki Durum</th>
+                            <th>Karşılaştırma Sonucu</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rapor in raporlar)
+                        {
+                            <tr style="background-color: @(rapor.EslesiyorMu ? "#f8fff9" : "#fff5f5")">
+                                <td style="padding: 15px; font-weight: bold;">@rapor.OgrenciNo</td>
+                                <td style="padding: 15px;">@rapor.AdSoyad</td>
+                                <td style="padding: 15px;">@rapor.CsvDurum</td>
+                                <td style="padding: 15px;"><strong>@rapor.SistemDurum</strong></td>
+                                <td style="padding: 15px; color: @(rapor.EslesiyorMu ? "green" : "red"); font-weight: bold;">@rapor.SonucMesaji</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    }
+</div>

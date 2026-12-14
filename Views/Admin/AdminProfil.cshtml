@@ -1,0 +1,31 @@
+@{
+    ViewData["Title"] = "Yönetici Profili";
+    Layout = "~/Views/Shared/_AdminPanelLayout.cshtml";
+}
+
+<div class="dashboard">
+    <div class="page-heading">
+        <div>
+            <p class="page-label">ADMİN PANELİ</p>
+            <h1>Yönetici Profili</h1>
+            <p class="page-description">Yönetici hesabınıza ait temel bilgileri görüntüleyebilirsiniz.</p>
+        </div>
+    </div>
+
+    <section class="wide-card form-card">
+        <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
+                <span style="display:block; font-size:0.82rem; color:#64748b; margin-bottom:4px;">Ad Soyad</span>
+                <strong style="font-size:1rem; color:#0f172a;">@(ViewBag.AdSoyad ?? "—")</strong>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
+                <span style="display:block; font-size:0.82rem; color:#64748b; margin-bottom:4px;">E-posta</span>
+                <strong style="font-size:1rem; color:#0f172a;">@(ViewBag.Eposta ?? "—")</strong>
+            </div>
+            <div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px;">
+                <span style="display:block; font-size:0.82rem; color:#64748b; margin-bottom:4px;">Yetki Rolü</span>
+                <strong style="font-size:1rem; color:#254578;">Yönetici (ROLE_ADMIN)</strong>
+            </div>
+        </div>
+    </section>
+</div>

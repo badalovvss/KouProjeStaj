@@ -1,0 +1,211 @@
+@model List<StajYönetimSistemi.Controllers.AdminBasvuruListeItem>
+@{
+    string sekme = ViewBag.Sekme as string ?? "Aktif";
+    ViewData["Title"] = sekme == "Tamamlanan" ? "Tamamlanan Başvurular" : "Başvuru Yönetimi";
+    ViewData["AktifMenu"] = sekme == "Tamamlanan" ? "Tamamlananlar" : "Basvurular";
+    Layout = "~/Views/Shared/_AdminPanelLayout.cshtml";
+}
+<link rel="stylesheet" href="@Url.Content("~/css/adminbasvuru.css")" />
+
+<div class="ab-page">
+    <div class="ab-page-heading">
+        <div>
+            <p class="ab-eyebrow">YÖNETİCİ İŞLEMLERİ</p>
+            <h1>@(sekme == "Tamamlanan" ? "Tamamlanan Staj Başvuruları" : "Staj Başvuruları")</h1>
+            <p class="ab-subtitle">EK-16 belgelerini inceleyebilir, filtreleyebilir, onaylayabilir, gerekçeli reddedebilir ve EK-17 formu üretebilirsiniz.</p>
+        </div>
+        <div style="display:flex; gap:8px;">
+            <a asp-controller="Admin" asp-action="AdminListe"
+               style="padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; background: @(sekme == "Aktif" ? "#254578" : "#e2e8f0"); color: @(sekme == "Aktif" ? "#fff" : "#1e293b");">
+                Aktif Başvurular
+            </a>
+            <a asp-controller="Admin" asp-action="Tamamlananlar"
+               style="padding: 8px 14px; border-radius: 6px; text-decoration: none; font-weight: 600; background: @(sekme == "Tamamlanan" ? "#198754" : "#e2e8f0"); color: @(sekme == "Tamamlanan" ? "#fff" : "#1e293b");">
+                Tamamlananlar
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["Basari"] != null)
+    {
+        <div style="background-color: #d1e7dd; color: #0f5132; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">@TempData["Basari"]</div>
+    }
+
+    @if (TempData["Hata"] != null)
+    {
+        <div style="background-color: #f8d7da; color: #842029; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px;">@TempData["Hata"]</div>
+    }
+
+    <!-- §4.2 Çok Kriterli Yönetici Filtreleme -->
+    <section class="ab-card" style="padding: 16px; margin-bottom: 16px;">
+        <form method="get" asp-controller="Admin" asp-action="@(sekme == "Tamamlanan" ? "Tamamlananlar" : "AdminListe")" style="display:flex; gap:10px; flex-wrap:wrap; align-items:end;">
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Öğrenci No / Ad</label>
+                <input type="text" name="ogrenciNo" value="@ViewBag.FiltreOgrenciNo" placeholder="Öğrenci No veya Ad..." style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:6px;" />
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Öğretim Yılı</label>
+                <select name="yil" style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="">Tüm Yıllar</option>
+                    <option value="2025" selected="@(ViewBag.FiltreYil?.ToString() == "2025")">2025-2026</option>
+                    <option value="2026" selected="@(ViewBag.FiltreYil?.ToString() == "2026")">2026-2027</option>
+                    <option value="2027" selected="@(ViewBag.FiltreYil?.ToString() == "2027")">2027-2028</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Dönem</label>
+                <select name="donem" style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="">Tüm Dönemler</option>
+                    <option value="Güz" selected="@(ViewBag.FiltreDonem == "Güz")">Güz</option>
+                    <option value="Bahar" selected="@(ViewBag.FiltreDonem == "Bahar")">Bahar</option>
+                    <option value="Yaz" selected="@(ViewBag.FiltreDonem == "Yaz")">Yaz</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Dosya Formatı</label>
+                <select name="format" style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:6px;">
+                    <option value="">Tüm Formatlar</option>
+                    <option value="PDF" selected="@(ViewBag.FiltreFormat == "PDF")">PDF</option>
+                    <option value="DOCX" selected="@(ViewBag.FiltreFormat == "DOCX")">DOCX</option>
+                    <option value="RESIM" selected="@(ViewBag.FiltreFormat == "RESIM")">Resim (JPG/PNG)</option>
+                </select>
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Teslim Başlangıç</label>
+                <input type="date" name="teslimBaslangic" value="@ViewBag.FiltreTeslimBaslangic" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px;" />
+            </div>
+
+            <div>
+                <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Teslim Bitiş</label>
+                <input type="date" name="teslimBitis" value="@ViewBag.FiltreTeslimBitis" style="padding:6px 10px; border:1px solid #cbd5e1; border-radius:6px;" />
+            </div>
+
+            @if (sekme != "Tamamlanan")
+            {
+                <div>
+                    <label style="display:block; font-size:0.78rem; font-weight:600; color:#475569; margin-bottom:4px;">Durum</label>
+                    <select name="durum" style="padding:7px 11px; border:1px solid #cbd5e1; border-radius:6px;">
+                        <option value="">Tüm Durumlar</option>
+                        <option value="İnceleniyor" selected="@(ViewBag.FiltreDurum == "İnceleniyor")">İnceleniyor</option>
+                        <option value="Hatalı / Eksik" selected="@(ViewBag.FiltreDurum == "Hatalı / Eksik")">Hatalı / Eksik</option>
+                        <option value="Onaylandı" selected="@(ViewBag.FiltreDurum == "Onaylandı")">Onaylandı</option>
+                        <option value="Reddedildi" selected="@(ViewBag.FiltreDurum == "Reddedildi")">Reddedildi</option>
+                        <option value="Arşivlendi" selected="@(ViewBag.FiltreDurum == "Arşivlendi")">Arşivlendi</option>
+                    </select>
+                </div>
+            }
+
+            <button type="submit" style="background:#254578; color:#fff; border:none; padding:8px 16px; border-radius:6px; font-weight:600; cursor:pointer;">Filtrele</button>
+            <a asp-controller="Admin" asp-action="@(sekme == "Tamamlanan" ? "Tamamlananlar" : "AdminListe")" style="background:#e2e8f0; color:#334155; padding:8px 12px; border-radius:6px; text-decoration:none; font-weight:600;">Temizle</a>
+        </form>
+    </section>
+
+    <section class="ab-card">
+        <div class="ab-table-wrap">
+            <table class="ab-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Öğrenci No</th>
+                        <th>Ad Soyad</th>
+                        <th>Yıl / Dönem</th>
+                        <th>Belge (Format)</th>
+                        <th>Teslim / Yükleme</th>
+                        <th>Durum</th>
+                        <th>İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (Model == null || !Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" style="text-align:center; padding: 24px; color:#64748b;">Gösterilecek başvuru kaydı bulunamadı.</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        foreach (var basvuru in Model)
+                        {
+                            <tr>
+                                <td>@basvuru.EvrakId</td>
+                                <td><strong>@basvuru.OgrenciNo</strong></td>
+                                <td>@basvuru.OgrenciAdSoyad</td>
+                                <td>@basvuru.YilDonem</td>
+                                <td>
+                                    <a href="@basvuru.DosyaYolu" target="_blank">@basvuru.DosyaAdi</a>
+                                    <span style="font-size:0.75rem; background:#e2e8f0; color:#334155; padding:2px 6px; border-radius:4px; margin-left:4px;">@basvuru.DosyaFormati</span>
+                                </td>
+                                <td>@basvuru.YuklemeTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                <td>
+                                    <span style="padding: 4px 10px; border-radius: 999px; font-size: 0.85em; font-weight: 600; background: @(basvuru.Statu == "Tamamlandı" ? "#d1e7dd" : basvuru.Statu == "Reddedildi" || basvuru.Statu == "Hatalı / Eksik" ? "#f8d7da" : "#fff3cd"); color: @(basvuru.Statu == "Tamamlandı" ? "#0f5132" : basvuru.Statu == "Reddedildi" || basvuru.Statu == "Hatalı / Eksik" ? "#842029" : "#664d03");">
+                                        @basvuru.Statu
+                                    </span>
+                                </td>
+                                <td>
+                                    <a asp-controller="Admin" asp-action="OcrRapor" asp-route-evrakId="@basvuru.EvrakId" style="background-color: #0d6efd; color: white; padding: 5px 9px; border-radius: 4px; text-decoration: none; font-weight: 600; display: inline-block; margin: 2px;">OCR Raporu</a>
+                                    @if (!string.IsNullOrWhiteSpace(basvuru.GoogleFormUrl))
+                                    {
+                                        <a href="@basvuru.GoogleFormUrl" target="_blank" rel="noopener noreferrer" style="background-color: #6f42c1; color: white; padding: 5px 9px; border-radius: 4px; text-decoration: none; font-weight: 600; display: inline-block; margin: 2px;">Form</a>
+                                    }
+                                    <a asp-controller="Admin" asp-action="Ek17Indir" asp-route-evrakId="@basvuru.EvrakId" style="background-color: #198754; color: white; padding: 5px 9px; border-radius: 4px; text-decoration: none; font-weight: 600; display: inline-block; margin: 2px;">EK-17 (.docx)</a>
+                                    <a asp-controller="Admin" asp-action="Ek17Onizle" asp-route-evrakId="@basvuru.EvrakId" target="_blank" style="background-color: #475569; color: white; padding: 5px 9px; border-radius: 4px; text-decoration: none; font-weight: 600; display: inline-block; margin: 2px;">EK-17 PDF</a>
+
+                                    @if (basvuru.Statu == "Tamamlandı")
+                                    {
+                                        <span style="background-color: #e2e8f0; color: #334155; padding: 4px 8px; border-radius: 4px; font-size: 0.85em; font-weight: 600; margin: 2px; display: inline-block;">
+                                            Kilitli
+                                        </span>
+                                        @if (!string.IsNullOrWhiteSpace(basvuru.GoogleFormUrl))
+                                        {
+                                            <form asp-controller="Admin" asp-action="GoogleFormGonder" method="post" style="display:inline-block; margin:2px;">
+                                                <input type="hidden" name="evrakId" value="@basvuru.EvrakId" />
+                                                <button type="submit" style="background:#6f42c1; color:#fff; border:none; padding:5px 9px; border-radius:4px; cursor:pointer; font-weight:600;">Formu Gönder</button>
+                                            </form>
+                                        }
+                                        <!-- §5 Tamamlanan Belgede Admin İstisnası -->
+                                        <form asp-controller="Admin" asp-action="TamamlananAdminIstisna" method="post" style="display:inline-block; margin:2px;" onsubmit="const g = prompt('Yeni sürüm açma gerekçesini giriniz (§5):'); if(!g) return false; this.querySelector('[name=gerekce]').value = g;">
+                                            <input type="hidden" name="evrakId" value="@basvuru.EvrakId" />
+                                            <input type="hidden" name="islemTuru" value="YeniSurumAc" />
+                                            <input type="hidden" name="gerekce" value="" />
+                                            <button type="submit" style="background:#d97706; color:#fff; border:none; padding:5px 9px; border-radius:4px; cursor:pointer; font-weight:600;">Gerekçeli Aç</button>
+                                        </form>
+                                        <form asp-controller="Admin" asp-action="TamamlananAdminIstisna" method="post" style="display:inline-block; margin:2px;" onsubmit="const g = prompt('Arşivleme gerekçesini giriniz (§5):'); if(!g) return false; this.querySelector('[name=gerekce]').value = g;">
+                                            <input type="hidden" name="evrakId" value="@basvuru.EvrakId" />
+                                            <input type="hidden" name="islemTuru" value="Arsivle" />
+                                            <input type="hidden" name="gerekce" value="" />
+                                            <button type="submit" style="background:#475569; color:#fff; border:none; padding:5px 9px; border-radius:4px; cursor:pointer; font-weight:600;">Arşivle</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-controller="Admin" asp-action="EvrakDurumGuncelle" method="post" style="display: inline-block; margin: 2px;">
+                                            <input type="hidden" name="evrakId" value="@basvuru.EvrakId" />
+                                            <input type="hidden" name="yeniDurum" value="Onaylandı" />
+                                            <button type="submit" style="background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: 600;">Onayla</button>
+                                        </form>
+
+                                        <form asp-controller="Admin" asp-action="EvrakDurumGuncelle" method="post" style="display: inline-block; margin: 2px;" onsubmit="const n = prompt('Ret gerekçesini giriniz:', 'Belge bilgileri eksik veya hatalı.'); if(!n) return false; this.querySelector('[name=redNedeni]').value = n;">
+                                            <input type="hidden" name="evrakId" value="@basvuru.EvrakId" />
+                                            <input type="hidden" name="yeniDurum" value="Reddedildi" />
+                                            <input type="hidden" name="redNedeni" value="" />
+                                            <button type="submit" style="background-color: #dc3545; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: 600;">Reddet</button>
+                                        </form>
+
+                                        <form asp-controller="Admin" asp-action="EvrakSil" method="post" style="display: inline-block; margin: 2px;" onsubmit="return confirm('Bu evrakı sistemden silmek istediğinize emin misiniz?');">
+                                            <input type="hidden" name="evrakId" value="@basvuru.EvrakId" />
+                                            <button type="submit" style="background-color: #343a40; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer; font-weight: 600;">Sil</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>

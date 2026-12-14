@@ -1,0 +1,121 @@
+@{
+    ViewData["Title"] = "Yönetici Paneli";
+    ViewData["AktifMenu"] = "AnaSayfa";
+    Layout = "~/Views/Shared/_AdminPanelLayout.cshtml";
+}
+<div class="dashboard">
+
+    <!-- SAYFA BAŞLIĞI -->
+    <div class="page-heading">
+        <div>
+            <p class="page-label">ADMİN PANELİ</p>
+            <h1>Yönetici Paneli</h1>
+            <p class="page-description">Veri seti ve başvuru bilgilerini bu panelden takip edebilirsiniz.</p>
+        </div>
+    </div>
+
+    <!-- GENEL ÖZET -->
+    <section class="wide-card summary-card">
+        <div class="summary-heading">
+            <span class="card-icon blue">
+                <svg aria-hidden="true"><use href="#admin-document"></use></svg>
+            </span>
+            <div>
+                <h2>Genel Bakış</h2>
+                <p>Başvurulara ait özet bilgiler.</p>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-item">
+                <div class="summary-icon belge-renk">
+                    <svg aria-hidden="true"><use href="#admin-document"></use></svg>
+                </div>
+                <div>
+                    <span>Kayıtlı Öğrenci</span>
+                    <!-- DİNAMİK VERİ BAĞLANTISI -->
+                    <strong>@(ViewBag.ToplamBasvuru ?? 0)</strong>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon durum-renk">
+                    <svg aria-hidden="true"><use href="#admin-upload"></use></svg>
+                </div>
+                <div>
+                    <span>Yüklenen Ek-16</span>
+                    <!-- DİNAMİK VERİ BAĞLANTISI -->
+                    <strong>@(ViewBag.YuklenenEk16 ?? 0)</strong>
+                </div>
+            </div>
+
+            <div class="summary-item">
+                <div class="summary-icon takvim-renk">
+                    <svg aria-hidden="true"><use href="#admin-check"></use></svg>
+                </div>
+                <div>
+                    <span>Tamamlanan</span>
+                    <!-- DİNAMİK VERİ BAĞLANTISI -->
+                    <strong>@(ViewBag.Tamamlanan ?? 0)</strong>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VERİ SETİ BİLGİSİ -->
+    <section class="wide-card">
+        <div class="section-heading">
+            <div>
+                <h2>Öğrenci Veri Seti</h2>
+                <p>Öğrenci veri dosyasını ilgili sayfadan seçebilirsiniz.</p>
+            </div>
+        </div>
+
+        <!-- DÜZELTİLDİ: Gerçek Admin Controller'ına bağlanıyor -->
+        <a class="admin-link-button" asp-controller="Admin" asp-action="VeriSeti">
+            Veri Seti Sayfasına Git →
+        </a>
+    </section>
+
+    @if (ViewBag.KilitliHesaplar is List<StajYönetimSistemi.Controllers.KilitliHesapItem> kilitliler && kilitliler.Any())
+    {
+        <section class="wide-card" style="border-left: 4px solid #dc3545;">
+            <div class="section-heading">
+                <div>
+                    <h2>Kilitli Kullanıcı Hesapları (5 Hatalı Giriş)</h2>
+                    <p>Güvenlik nedeniyle kilitlenen hesapların kilidini buradan kaldırabilirsiniz.</p>
+                </div>
+            </div>
+            <table style="width:100%; border-collapse:collapse; margin-top:10px;">
+                <thead>
+                    <tr style="border-bottom:1px solid #e2e8f0; text-align:left;">
+                        <th style="padding:8px;">Rol</th>
+                        <th style="padding:8px;">Ad Soyad</th>
+                        <th style="padding:8px;">E-posta</th>
+                        <th style="padding:8px;">Hatalı Deneme</th>
+                        <th style="padding:8px; text-align:right;">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var k in kilitliler)
+                    {
+                        <tr style="border-bottom:1px solid #f1f5f9;">
+                            <td style="padding:8px;">@k.Rol</td>
+                            <td style="padding:8px;">@k.AdSoyad</td>
+                            <td style="padding:8px;">@k.Eposta</td>
+                            <td style="padding:8px;">@k.HataliGirisSayisi</td>
+                            <td style="padding:8px; text-align:right;">
+                                <form asp-controller="Admin" asp-action="HesapKilidiAc" method="post" style="display:inline;">
+                                    <input type="hidden" name="kullaniciId" value="@k.Id" />
+                                    <button type="submit" style="background:#198754; color:#fff; border:none; padding:6px 12px; border-radius:6px; cursor:pointer; font-weight:600;">
+                                        Kilidi Aç
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </section>
+    }
+</div>

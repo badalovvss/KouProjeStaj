@@ -1,0 +1,83 @@
+<style>
+    .ocr-wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+    .card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; box-shadow: 0 2px 8px rgba(15,23,42,0.04); overflow: hidden; margin-bottom: 16px; }
+    .card-header { background: #f8fafc; padding: 14px 20px; border-bottom: 1px solid #e2e8f0; font-weight: 700; color: #1e293b; display: flex; justify-content: space-between; align-items: center; }
+    .card-body { padding: 20px; }
+    .row { display: flex; flex-wrap: wrap; gap: 16px; }
+    .col-md-6 { flex: 1 1 320px; }
+    .border-start { border-left: 1px solid #e2e8f0; padding-left: 16px; }
+    .table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    .table th { background: #f1f5f9; color: #334155; font-weight: 700; text-align: left; padding: 11px 14px; border-bottom: 2px solid #cbd5e1; }
+    .table td { padding: 10px 14px; border-bottom: 1px solid #e2e8f0; color: #0f172a; vertical-align: middle; }
+    .table-danger, tr.table-danger td { background-color: #fef2f2 !important; }
+    .table-success, tr.table-success td { background-color: #f0fdf4 !important; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; }
+    .bg-success { background-color: #dcfce7; color: #166534; }
+    .bg-danger { background-color: #fee2e2; color: #991b1b; }
+    .bg-warning { background-color: #fef3c7; color: #92400e; }
+    .bg-secondary { background-color: #e2e8f0; color: #334155; }
+    .alert { padding: 12px 16px; border-radius: 8px; margin-bottom: 14px; font-size: 0.92rem; }
+    .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+    .alert-danger { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+    .alert-warning { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+    .alert-info { background: #e0f2fe; color: #075985; border: 1px solid #bae6fd; }
+    .form-control { width: 100%; padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; box-sizing: border-box; margin-bottom: 8px; }
+    .btn { display: inline-block; padding: 9px 16px; border-radius: 8px; font-size: 0.9rem; font-weight: 600; text-decoration: none; border: none; cursor: pointer; }
+    .btn-primary { background: #254578; color: #ffffff; }
+    .btn-success { background: #198754; color: #ffffff; }
+    .btn-outline-danger { background: #ffffff; color: #dc2626; border: 1px solid #dc2626; }
+    .btn-outline-secondary { background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; }
+    .w-100 { width: 100%; }
+    .mb-2 { margin-bottom: 8px; }
+    .mb-3 { margin-bottom: 14px; }
+    .mt-3 { margin-top: 14px; }
+    .mt-4 { margin-top: 20px; }
+</style>
+@model StajYönetimSistemi.Services.OcrIncelemeRaporuModel
+@{
+    ViewData["Title"] = "OCR İnceleme Raporu";
+    Layout = "~/Views/Shared/_AdminPanelLayout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>OCR İnceleme ve Alan Eşleşme Raporu</h3>
+        <a asp-controller="Admin" asp-action="AdminListe" class="btn btn-outline-secondary">← Başvuru Listesine Dön</a>
+    </div>
+
+    @if (TempData["Basari"] != null) { <div class="alert alert-success">@TempData["Basari"]</div> }
+    @if (TempData["Hata"] != null) { <div class="alert alert-danger">@TempData["Hata"]</div> }
+
+    <partial name="_OcrRaporIcerik" model="Model" />
+
+    @if (Model.BasvuruDurum != "Tamamlandı")
+    {
+        <div class="card shadow-sm border-primary mb-5">
+            <div class="card-header bg-primary text-white fw-bold">Yönetici Kararı</div>
+            <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+                <form asp-controller="Admin" asp-action="EvrakDurumGuncelle" method="post" class="d-inline">
+                    <input type="hidden" name="evrakId" value="@Model.EvrakId" />
+                    <input type="hidden" name="yeniDurum" value="Onaylandı" />
+                    <button type="submit" class="btn btn-success">✓ Raporu Onayla (Öğrenci Teyidine Gönder)</button>
+                </form>
+                <form asp-controller="Admin" asp-action="EvrakDurumGuncelle" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="evrakId" value="@Model.EvrakId" />
+                    <input type="hidden" name="yeniDurum" value="Hatalı / Eksik" />
+                    <input type="text" name="redNedeni" class="form-control" placeholder="Eksik/hatalı alan açıklaması..." style="width: 300px;" />
+                    <button type="submit" class="btn btn-warning">Hatalı / Eksik Olarak İşaretle</button>
+                </form>
+                <form asp-controller="Admin" asp-action="EvrakDurumGuncelle" method="post" class="d-inline">
+                    <input type="hidden" name="evrakId" value="@Model.EvrakId" />
+                    <input type="hidden" name="yeniDurum" value="Reddedildi" />
+                    <button type="submit" class="btn btn-danger">Reddet</button>
+                </form>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-success">
+            <strong>🔒 Başvuru Tamamlandı:</strong> Öğrenci eşleşme bilgilerini teyit etmiştir; kayıt kilitlidir.
+        </div>
+    }
+</div>
